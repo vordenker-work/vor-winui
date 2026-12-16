@@ -1,7 +1,7 @@
 """Run the .NET client against isolated FastAPI routes with a disposable SQLite DB."""
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["fastapi==0.136.0", "uvicorn", "sqlalchemy", "PyJWT", "bcrypt==4.1.3", "httpx", "email-validator"]
+# dependencies = ["fastapi==0.136.0", "uvicorn", "sqlalchemy==2.0.49", "alembic==1.15.2", "PyJWT", "bcrypt==4.1.3", "httpx", "email-validator"]
 # ///
 import asyncio
 import os
@@ -12,17 +12,13 @@ import sys
 import tempfile
 
 import uvicorn
-from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.ext.compiler import compiles
-
-
-@compiles(JSONB, "sqlite")
-def json_type(*args, **kwargs):
-    return "JSON"
+from alembic import command
+from alembic.config import Config
 
 
 checks = Path(__file__).resolve().parent
-sys.path.insert(0, str(checks.parents[1] / "vor-backend-main" / "backend"))
+backend = checks.parents[1] / "vor-backend-main"
+sys.path.insert(0, str(backend / "backend"))
 with tempfile.TemporaryDirectory() as directory:
     os.environ.update(
         DATABASE_URL=f"sqlite:///{directory}/test.db",
@@ -31,6 +27,7 @@ with tempfile.TemporaryDirectory() as directory:
         LLM_API_FORMAT="openai",
         SEED_DEMO_JOBS="true",
     )
+    command.upgrade(Config(str(backend / "alembic.ini")), "head")
     import main
     from routers import ai
 
