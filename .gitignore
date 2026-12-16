@@ -1,0 +1,27 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+.idea/
+.DS_Store
+__pycache__/
+.venv/
+
+# Local configuration, signing keys and workspace data
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.pubxml
+*.dat
+*.dat.new
+*.db
+*.db-*
+*.sqlite*
+*.log
